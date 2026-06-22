@@ -977,7 +977,7 @@ export default function App() {
                       <span style={T.bannerTxt("spons")}>
                         <strong>Sponsored by {spons}</strong> — active sponsored content slot for this event.
                       </span>
-                      <span style={T.cta} onClick={() => { const t=`Draft a sponsored content brief for ${spons} covering ${gender==="M"?"Men's":"Women's"} ${event} based on the top ranked performances.`; navigator.clipboard?.writeText(t).catch(()=>{}); window.open(`https://claude.ai/new?q=${encodeURIComponent(t)}`,"_blank"); }}>Draft brief ↗</span>
+                      <span style={T.cta} onClick={() => { const t=`Draft a sponsored content brief for ${spons} covering ${gender==="M"?"Men's":"Women's"} ${event} based on the top ranked performances.`; navigator.clipboard?.writeText(t).catch(()=>{}); window.open(`https://claude.ai/new?q=${encodeURIComponent(t)}`,'_blank'); }}>Draft brief ↗</span>
                     </div>
                   )}
                   {prem && (
@@ -986,7 +986,80 @@ export default function App() {
                       <span style={T.bannerTxt("prem")}>
                         <strong>Premium content idea:</strong> {prem}
                       </span>
-                      <span style={T.cta} onClick={() => { const t=`Write a premium content outline for MileSplit: "${prem}"`; navigator.clipboard?.writeText(t).catch(()=>{}); window.open(`https://claude.ai/new?q=${encodeURIComponent(t)}`,"_blank"); }}}
+                      <span style={T.cta} onClick={() => { const t=`Write a premium content outline for MileSplit: "${prem}"`; navigator.clipboard?.writeText(t).catch(()=>{}); window.open(`https://claude.ai/new?q=${encodeURIComponent(t)}`,'_blank'); }}>Outline ↗</span>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <div style={{ overflowX:"auto" }}>
+                <table style={{ width:"100%", borderCollapse:"collapse", fontSize:13, tableLayout:"fixed" }}>
+                  <thead>
+                    <tr>
+                      <th style={{ ...T.th, width:38, textAlign:"center" }}>#</th>
+                      <th style={{ ...T.th, width:"26%" }}>Athlete</th>
+                      <th style={{ ...T.th, width:"13%" }}>Mark</th>
+                      <th style={{ ...T.th, width:"9%" }}>WA pts</th>
+                      <th style={{ ...T.th, width:"24%" }}>Badges</th>
+                      <th style={{ ...T.th, width:"14%" }}>Date / meet</th>
+                      <th style={{ ...T.th, width:"9%" }}>Country</th>
+                      <th style={{ ...T.th, width:36, textAlign:"center" }}>
+                        <i className="ti ti-star" style={{ fontSize:13 }} aria-hidden="true"/>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {grpAthletes.map((a, i) => (
+                      <tr key={i} style={{ background:i%2===0?"transparent":"var(--color-background-secondary)" }}>
+                        <td style={{ ...T.td, textAlign:"center" }}>
+                          {a.rank===1 ? <span style={{ color:"#BA7517" }}>🥇</span>
+                           : a.rank===2 ? <span style={{ color:"#888" }}>🥈</span>
+                           : a.rank===3 ? <span style={{ color:"#854F0B" }}>🥉</span>
+                           : <span style={{ color:"var(--color-text-secondary)" }}>{a.rank}</span>}
+                        </td>
+                        <td style={T.td}>
+                          <div style={{ fontWeight:500, fontSize:13 }}>{a.name}</div>
+                          <div style={{ fontSize:11, color:"var(--color-text-secondary)" }}>
+                            {[a.school, a.place].filter(Boolean).join(" · ")}
+                          </div>
+                        </td>
+                        <td style={T.td}>
+                          <span style={T.mark}>{a.mark}</span>
+                          {(a.isIndoor || a.windAdj) && a.convMark && a.convMark !== a.mark && (
+                            <div style={{ fontSize:10, color:"var(--color-text-secondary)", marginTop:2 }}>
+                              → {a.convMark}
+                            </div>
+                          )}
+                          {a.windRaw && <div style={{ fontSize:10, color:"#2E5E2E", marginTop:1 }}>w: {a.windRaw}</div>}
+                        </td>
+                        <td style={{ ...T.td, fontSize:12, color:"var(--color-text-secondary)" }}>
+                          {a.waPoints ? a.waPoints.toLocaleString() : "—"}
+                        </td>
+                        <td style={T.td}>
+                          {(a.badges||[]).filter(b => BADGE_CFG[b]).map(b => (
+                            <span key={b} style={T.pill(b)}>{BADGE_CFG[b].label}</span>
+                          ))}
+                        </td>
+                        <td style={T.td}>
+                          <a href="#" onClick={e => e.preventDefault()}
+                             style={{ fontSize:12, color:"var(--color-text-info)", textDecoration:"none" }}>
+                            {fmtDate(a.date)}
+                          </a>
+                          <div style={{ fontSize:11, color:"var(--color-text-secondary)", marginTop:1 }}>{a.meet}</div>
+                        </td>
+                        <td style={{ ...T.td, fontSize:13, fontWeight:500 }}>{a.country}</td>
+                        <td style={{ ...T.td, textAlign:"center" }}>
+                          {a.isPR && <i className="ti ti-star" style={{ fontSize:14, color:"#BA7517" }} aria-hidden="true"/>}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        );
+      })}
 
       <div style={{ marginTop:"1rem", paddingTop:"1rem", borderTop:"0.5px solid var(--color-border-tertiary)", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
         <span style={{ fontSize:11, color:"var(--color-text-tertiary)" }}>
